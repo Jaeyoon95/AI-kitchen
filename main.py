@@ -1,3 +1,7 @@
+import sys
+import io
+sys.stdout = io.TextIOWrapper(sys.stdout.detach(), encoding='utf-8')
+
 print("Smart KDS 인공지능 엔진 가동을 시작합니다.")
 
 #주방의 화구 갯수
@@ -11,6 +15,7 @@ print(f"현재 화구의 개수 : {Total_burners}개")
 
 # 1. 메뉴 데이터베이스 만들기 (딕셔너리 형태)
 # 메뉴명: {"burners": 필요 화구 수, "time": 기본 조리 시간(분)}
+
 MENU_DB = {
     "제육볶음": {"burners": 1, "time": 5},
     "김치찌개": {"burners": 1, "time": 8},
@@ -21,6 +26,7 @@ MENU_DB = {
 def add_order(order_id, menu_name):
     # 메뉴판(MENU_DB)에서 해당 메뉴의 정보 꺼내오기
     menu_info = MENU_DB[menu_name]
+    # 필요한 버너 개수와 시간 담겨있음
 
     # 영수증처럼 주문 내역을 하나로 묶기
     new_order = {

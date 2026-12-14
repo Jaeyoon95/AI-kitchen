@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="홀과 배달을 한 화면에서 관리하는 AI Kitchen POS 데모">
+<meta name="theme-color" content="#1c2533">
+<title>AI Kitchen | 매장 포스</title><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./styles.css?v=20261214-cooking">
+<script defer src="./engine.js?v=20261214-cooking"></script>
+<script defer src="./eta-model.js?v=20261214-cooking"></script>
+<script defer src="./eta.js?v=20261214-cooking"></script>
+<script defer src="./delivery.js?v=20261214-cooking"></script>
+<script defer src="./orders.js?v=20261214-cooking"></script>
+<script defer src="./records.js?v=20261214-cooking"></script>
+<script defer src="./demo.js?v=20261214-cooking"></script>
+<script defer src="./pos.js?v=20261214-cooking"></script>
+<script defer src="./storage.js?v=20261214-cooking"></script>
+<script defer src="./ui/shared.js?v=20261214-cooking"></script>
+<script defer src="./ui/board.js?v=20261214-cooking"></script>
+<script defer src="./ui/ai.js?v=20261214-cooking"></script>
+<script defer src="./ui/pet.js?v=20261214-cooking"></script>
+<script defer src="./ui/kitchen.js?v=20261214-cooking"></script>
+<script defer src="./ui/hall.js?v=20261214-cooking"></script>
+<script defer src="./ui/delivery.js?v=20261214-cooking"></script>
+<script defer src="./ui/history.js?v=20261214-cooking"></script>
+<script defer src="./ui/settings.js?v=20261214-cooking"></script>
+<script defer src="./ui/models.js?v=20261214-cooking"></script>
+<script defer src="./ui/route-chat.js?v=20261214-cooking"></script>
+<script defer src="./ui/order-entry.js?v=20261214-cooking"></script>
+<script defer src="./ui/order-detail.js?v=20261214-cooking"></script>
+<script defer src="./app.js?v=20261214-cooking"></script>
+</head>
+<body>
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<header class="top">
+  <a class="brand" href="./index.html" aria-label="AI Kitchen 홈"><span class="mark" id="brandIcon" aria-hidden="true"></span><span>AI Kitchen</span></a>
+  <div class="store"><span>떡볶이 매장</span><span class="demo">시연용</span></div>
+  <div class="top-right">
+    <div class="clock"><small>매장 시각</small><strong id="time">18:00</strong></div>
+    <button type="button" data-do="tick" class="tick" aria-label="매장 시각 5분 진행">+5분</button>
+    <button type="button" id="rush-toggle" data-do="rush" class="rush-toggle" aria-pressed="false">피크타임 시작</button>
+    <button type="button" id="ai-toggle" data-do="aiMode" class="ai-toggle" aria-pressed="false">AI 모드 켜기</button>
+  </div>
+</header>
+<div class="layout">
+<aside class="side">
+  <nav aria-label="메인 메뉴" id="nav"></nav>
+  <div class="sidefoot"><span class="local-dot" aria-hidden="true"></span> 로컬 매장</div>
+</aside>
+<main id="content" tabindex="-1"><aside id="pet" class="pet" aria-label="AI 도우미" hidden></aside><div id="view"></div></main>
+</div>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript>AI Kitchen POS를 사용하려면 JavaScript가 필요합니다.</noscript>
+</body>
+</html>

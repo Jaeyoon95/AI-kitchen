@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "source": "synthetic",
+  "target": "pickup_to_delivery_minutes",
+  "features": [
+    "distance_km",
+    "traffic_index",
+    "rain",
+    "stops_before_dropoff",
+    "peak",
+    "weekend"
+  ],
+  "intercept": 3.311199994214938,
+  "coefficients": [
+    2.64370402479029,
+    2.8374166843494164,
+    2.828539237791615,
+    3.3583080288066722,
+    2.077704738736304,
+    0.8795387320645284
+  ]
+}
