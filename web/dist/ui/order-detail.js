@@ -30,6 +30,7 @@ function detail({s,policy,operator},id,{exception=false}={}){
     '<section class="panel">'+Object.entries(o.items).map(([k,n])=>'<div class="pair"><span>'+K.MENU[k].name+' ×'+n+'</span><b>'+money(P.PRICES[k]*n)+'</b></div>').join("")+
     '<div class="total pair"><b>메뉴 합계</b><b>'+money(P.total(o))+'</b></div>'+(o.note?'<p class="notice">요청: '+esc(o.note)+'</p>':'')+'</section>'+
     '<div><dl class="detail-times"><div><dt>'+(d.cookActual===null?"조리 예상":"조리 완료")+'</dt><dd>'+K.clock(d.cook)+'</dd></div><div><dt>'+(d.allDone?"준비 완료":o.override===null?"준비 예상":"준비 시간 수동 지정")+'</dt><dd>'+K.clock(d.shown)+'</dd></div><div><dt>목표</dt><dd>'+K.clock(o.promise)+'</dd></div></dl>'+
+    (o.ai&&["new","work"].includes(ph)?'<p class="muted ai-note">머신러닝 조리완료: '+esc(UI.aiNote(o))+'</p>':'')+
     (d.reasons.length&&["new","work"].includes(ph)?'<p class="muted">'+esc(d.reasons.join(" · "))+'</p>':'')+deliveryBox+(move?'<div class="options">'+move+'</div>':'')+
     '<div class="formmsg" aria-live="polite"></div></div>'+
     '<section class="panel"><h2>작업 진행</h2>'+o.tasks.map(t=>{const active=t.started!==null&&t.finished===null;const available=t.started===null&&t.deps.every(k=>o.tasks.find(x=>x.id===k)?.finished!=null);const assigned=operator==="all"||p.timeline[t.id].worker===operator;

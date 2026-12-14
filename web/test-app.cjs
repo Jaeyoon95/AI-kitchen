@@ -83,6 +83,8 @@ test("주문 상세에서 배달 예측을 열고 조건을 바꿔 별도로 계
   const ui=launch(storage()), html=()=>ui.element("#view").innerHTML;
   ui.click("detail",104);
   assert.doesNotMatch(ui.element("#modal").innerHTML,/조리 예측/);
+  // The cooking model's correction is shown on the order itself.
+  assert.match(ui.element("#modal").innerHTML,/머신러닝 조리완료: 화구 배치 계산 \d+분/);
   ui.click("modelOrder");
   assert.match(html(),/주문 #104에 사용한 입력/);
   assert.match(html(),/픽업 후 주행시간/);
@@ -115,6 +117,9 @@ test("직원이 완료를 누른 시간으로 조리시간을 학습하고, 시�
   assert.equal(added.quoted,state().now+17+2);
   assert.equal(added.promise,added.quoted+3);
   app.click("nav","models");
+  // The cooking model shows what it was given for the latest order and how it did on simulated peaks.
+  assert.match(view(),/조리완료 예측 머신러닝[^]*가상 데이터 학습[^]*주문 #\d+ 접수 때 입력 · 화구 배치 계산 \d+분 · 머신러닝 \d+분[^]*화구 배치 계산<\/dt><dd>17분/);
+  assert.match(view(),/화구 배치 계산<\/th><td>\d\.\d\d분[^]*앱 적용 \(둘 중 긴 쪽\)[^]*직원 1명이 화구 3개 이상/);
   app.click("learnReset");
   assert.deepEqual(state().learning,{});
   assert.match(view(),/떡볶이<\/th><td>15분<\/td><td>0번/);

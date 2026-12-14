@@ -2,7 +2,7 @@
 "use strict";
 const UI=root.KitchenUI;
 const {K,P,heading,badge,routes,readRoute,esc}=UI;
-const ETA=root.DeliveryETA,Delivery=root.KitchenDelivery;
+const ETA=root.DeliveryETA,Delivery=root.KitchenDelivery,ML=root.KitchenML;
 const labels={distance_km:"주행 거리",traffic_index:"교통 상태",rain:"비",snow:"눈",stops_before_dropoff:"경유지",peak:"피크 시각",weekend:"주말",distance_traffic:"거리 × 교통",traffic_peak:"교통 × 피크 시각",distance_rain:"거리 × 비",distance_snow:"거리 × 눈",distance_sq:"장거리 보정"};
 // Kitchen times are fixed per menu (see Kitchen.MENU), so only delivery is predicted here.
 const kinds={delivery:{label:"배달 예측",scope:"기사 픽업부터 고객 도착까지의 주행·경유 시간입니다. 픽업 전에는 준비 완료에 맞춰 픽업을 가정하고, 픽업하면 기록한 시각을 기준으로 도착 예측을 고정합니다.",baseline:"기존 배달 모델",stress:"피크·악천후"}};
@@ -97,10 +97,33 @@ function curve(list){
   return '<div class="learn-curve-box"><h3>학습 곡선 · 예측과 실제 준비 완료 차이</h3>'+compare+svg+
     '<p class="model-note">점 하나가 주문 하나예요(가운데 점선 위는 예측보다 늦게, 아래는 일찍 준비). 속이 빈 점은 약속을 넘긴 주문이에요. 점에 올리면 주문 번호가 보여요.</p></div>';
 }
+// What the cooking model (kitchen-ml.js) said for the latest order, and how it did on simulated peaks.
+UI.aiNote=o=>{
+  const ai=o.ai;
+  if(!ai)return "";
+  if(!ai.used)return '화구 배치 계산 '+ai.sched+'분 · 학습 범위 밖 설정이라 머신러닝 보정 없음';
+  const add=ai.minutes-ai.sched;
+  return '화구 배치 계산 '+ai.sched+'분 · 머신러닝 '+ai.model+'분 → '+(add>0?'약속에 +'+add+'분':'계산대로');
+};
+function cookingModel(s){
+  const o=[...s.orders].reverse().find(x=>x.ai),e=ML.evaluation,t=e.test,n=x=>x.toLocaleString('ko-KR');
+  const row=(name,x,cls="")=>'<tr'+cls+'><th scope="row">'+name+'</th><td>'+x.mae.toFixed(2)+'분</td><td>'+x.late5Pct.toFixed(1)+'%</td></tr>';
+  const table=(key,label)=>'<tbody><tr><th scope="rowgroup" colspan="3">'+label+' · '+n(t[key].plan.n)+'건</th></tr>'+
+    row("화구 배치 계산",t[key].plan)+row("머신러닝 단독",t[key].model)+row("앱 적용 (둘 중 긴 쪽)",t[key].applied,' class="model-selected"')+'</tbody>';
+  const latest=o?'<p class="model-note">주문 #'+o.id+' 접수 때 입력 · '+esc(UI.aiNote(o))+'</p><dl class="ml-inputs">'+
+    Object.entries(o.ai.inputs).map(([k,v])=>'<div><dt>'+ML.NAMES[k]+'</dt><dd>'+v+(k==="sched"?'분':'')+'</dd></div>').join('')+'</dl>':
+    '<p class="model-note">주문을 받으면 그 주문에 쓴 입력값이 여기 보여요.</p>';
+  return '<section class="panel model-eval ml-cook"><h2>조리완료 예측 머신러닝 '+badge("가상 데이터 학습")+'</h2>'+
+    '<p class="model-note">화구 배치 계산이 보지 못하는 것(직원 1명이 맡은 화구 수, 화구 대기 메뉴 등)을 보고 조리완료까지 걸릴 시간을 다시 예측해요. 계산보다 짧게는 약속하지 않아서, 머신러닝은 시간을 더하기만 해요.</p>'+
+    latest+'<h3>가상 피크타임 시험 결과</h3><p class="model-note">가상 피크타임 '+n(e.sessions)+'번 · 주문 '+n(e.orders)+'건 (학습 '+n(e.split.train)+' · 검증 '+n(e.split.validation)+' · 시험 '+n(e.split.test)+') · 선형 회귀(릿지)</p>'+
+    '<table><thead><tr><th scope="col">예측 방법</th><th scope="col">평균 오차</th><th scope="col">5분 이상 늦게 나옴</th></tr></thead>'+
+    table("all","전체")+table("busy","직원 1명이 화구 3개 이상")+'</table>'+
+    '<p class="model-note">화구 '+ML.ranges.burners.join('~')+'개 · 조리 직원 '+ML.ranges.cooks.join('~')+'명 · 포장 직원 '+ML.ranges.packers.join('~')+'명 · 전자레인지 '+ML.ranges.waves.join('~')+'대 범위에서만 써요. 가상 주방에서 잰 값이라 실제 매장 성능은 아직 몰라요. 모델 '+esc(ML.version)+'</p></section>';
+}
 UI.models=({s,modelTab,modelCases})=>{
   const kind=modelTab,x=modelCases[kind]?.inputs??UI.modelInputs(s),id=modelCases[kind]?.order;
-  return heading("시간 예측","조리시간은 메뉴별 기본값(떡볶이 "+K.MENU.tteok.base+"분, 어묵탕 "+K.MENU.soup.base+"분, 사이드 "+K.MENU.side.base+"분)에서 시작해 직원이 완료를 누른 실제 시간으로 학습해요. 배달은 픽업 후 주행시간을 예측해요.",badge(kind==="delivery"&&ETA.source==="user_csv"?"CSV 기록 학습":"가상 데이터 학습"))+
-    learning(s)+'<h2 class="eq-title">배달 예측</h2>'+
+  return heading("시간 예측","조리시간은 메뉴별 기본값(떡볶이 "+K.MENU.tteok.base+"분, 어묵탕 "+K.MENU.soup.base+"분, 사이드 "+K.MENU.side.base+"분)에서 시작해 직원이 완료를 누른 실제 시간으로 학습해요. 주문 약속은 머신러닝이 주방 상황을 보고 한 번 더 보정해요. 배달은 픽업 후 주행시간을 예측해요.",badge(kind==="delivery"&&ETA.source==="user_csv"?"CSV 기록 학습":"가상 데이터 학습"))+
+    learning(s)+cookingModel(s)+'<h2 class="eq-title">배달 예측</h2>'+
     '<div class="segments model-tabs" aria-label="예측 유형">'+Object.entries(kinds).map(([key,value])=>UI.segment(key,value.label,"modelTab",kind)).join('')+'</div>'+
     '<div class="model-grid"><section class="panel model-input"><h2>입력 조건</h2><p class="model-note">'+(id?'주문 #'+id+'에 사용한 입력입니다. 수정 후 별도로 계산할 수 있습니다.':kinds[kind].scope)+'</p>'+
     (kind==="delivery"?chat(modelCases.delivery?.messages):"")+'<form id="modelEstimate">'+inputs(kind,x)+'<div class="model-actions"><button class="btn primary" type="submit">예측 계산</button>'+UI.btn("예시로 초기화","modelReset")+'</div><div class="formmsg" aria-live="polite"></div></form></section>'+

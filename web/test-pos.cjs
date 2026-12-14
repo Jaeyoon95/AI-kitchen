@@ -199,6 +199,8 @@ test("약속은 항상 예측보다 넉넉하다: 예측한 대기의 15%, 최�
 test("늦어질 주문은 약속을 새로 잡고, 배달 주문을 멈추면 피크타임 배달만 막는다",()=>{
   const s=K.fresh();P.migrate(s);s.cap={burner:1,wave:1};
   const a=P.register(s,{items:{tteok:1},channel:"takeout",table:null});
+  // a is already on the only burner, so b has to wait for it whatever the promises say.
+  K.startAvailable(s,"pickup",()=>true);
   const b=P.register(s,{items:{tteok:1},channel:"takeout",table:null,minutes:20});
   assert.ok(K.summary(s,b,K.plan(s)).late>0);
   const first=b.promise,next=P.extendPromise(s,b.id);
@@ -245,4 +247,36 @@ test("수락 전에 준비 목표를 5분 단위로 바꾸면 그 시간으로 �
   const high=P.request(s,{items:{soup:1},channel:"takeout",minutes:120});
   assert.equal(P.changeRequestMinutes(s,high.id,1),120);
   assert.throws(()=>P.changeRequestMinutes(s,999,1),/이미 처리/);
+});
+test("조리완료 머신러닝은 학습 때와 같은 값을 내고, 주방 계산보다 짧게 약속하지 않으며, 학습 범위 밖에서는 계산을 쓴다",()=>{
+  const ML=require("./dist/kitchen-ml");
+  // The browser reads the same coefficients as kitchen_ml/train.py and rounds the same way.
+  assert.equal(ML.explain(ML.fixture.inputs).minutes,ML.fixture.minutes);
+  assert.equal(ML.source,"synthetic");
+  const kitchen=(burner,cook)=>{const s=K.fresh();P.migrate(s);s.cap={burner,wave:1};s.staff={cook,pack:1};return s;};
+  // One cook looking after six burners that are all queued up: the model adds time to the plan.
+  const busy=kitchen(6,1);
+  for(let i=0;i<6;i++)P.register(busy,{items:{tteok:2},channel:"takeout",table:null});
+  const o=P.register(busy,{items:{tteok:1},channel:"takeout",table:null});
+  const plan=K.summary(busy,o,K.plan(busy));
+  assert.equal(o.ai.used,true);
+  assert.equal(o.ai.inputs.burners,6);
+  assert.equal(o.ai.inputs.cooks,1);
+  assert.ok(o.ai.inputs.queueBurner>=6);
+  assert.ok(o.ai.model>o.ai.sched);
+  assert.equal(o.quoted,plan.ready+o.ai.minutes-o.ai.sched);
+  assert.equal(o.promise,P.promiseFor(o.accepted,o.quoted));
+  // Never shorter than the plan, so the rest of the app does not see it as late at once.
+  const calm=kitchen(4,2),c=P.register(calm,{items:{tteok:1},channel:"takeout",table:null});
+  assert.ok(c.ai.minutes>=c.ai.sched);
+  assert.ok(c.quoted>=K.summary(calm,c,K.plan(calm)).ready);
+  assert.equal(K.summary(calm,c,K.plan(calm)).late,0);
+  // Seven burners were never in the simulation: the plan's own minutes are kept.
+  const big=kitchen(7,2),b=P.register(big,{items:{tteok:1},channel:"takeout",table:null});
+  assert.equal(b.ai.used,false);
+  assert.equal(b.quoted,K.summary(big,b,K.plan(big)).ready);
+  // A request is quoted the same way it is promised once accepted.
+  const r=P.request(busy,{items:{tteok:1},channel:"delivery",route:{km:2,traffic:1,rain:0,stops:0}});
+  const quote=P.quoteRequest(busy,r.id),accepted=P.acceptRequest(busy,r.id);
+  assert.equal(accepted.promise,quote);
 });
