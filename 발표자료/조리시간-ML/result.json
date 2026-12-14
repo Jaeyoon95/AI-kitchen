@@ -1,0 +1,370 @@
+{
+ "artifact": "sim-ff5a0dbdc67f",
+ "evaluation": {
+  "orders": 12036,
+  "sessions": 500,
+  "split": {
+   "train": 8312,
+   "validation": 2112,
+   "test": 1612
+  },
+  "chosen": {
+   "set": "interactions",
+   "alpha": 0.1,
+   "validation": {
+    "n": 2112,
+    "mae": 1.73,
+    "late5Pct": 2.0
+   }
+  },
+  "boostingReference": {
+   "validation": {
+    "n": 2112,
+    "mae": 1.56,
+    "late5Pct": 1.3
+   }
+  },
+  "test": {
+   "all": {
+    "plan": {
+     "n": 1612,
+     "mae": 2.63,
+     "late5Pct": 2.2
+    },
+    "model": {
+     "n": 1612,
+     "mae": 1.84,
+     "late5Pct": 1.9
+    },
+    "applied": {
+     "n": 1612,
+     "mae": 2.59,
+     "late5Pct": 0.7
+    },
+    "menuOnly": {
+     "n": 1612,
+     "mae": 15.56,
+     "late5Pct": 66.8
+    }
+   },
+   "calm": {
+    "plan": {
+     "n": 1097,
+     "mae": 2.39,
+     "late5Pct": 0.4
+    },
+    "model": {
+     "n": 1097,
+     "mae": 1.76,
+     "late5Pct": 1.5
+    },
+    "applied": {
+     "n": 1097,
+     "mae": 2.45,
+     "late5Pct": 0.3
+    },
+    "menuOnly": {
+     "n": 1097,
+     "mae": 14.91,
+     "late5Pct": 65.0
+    }
+   },
+   "busy": {
+    "plan": {
+     "n": 515,
+     "mae": 3.13,
+     "late5Pct": 6.2
+    },
+    "model": {
+     "n": 515,
+     "mae": 2.01,
+     "late5Pct": 2.7
+    },
+    "applied": {
+     "n": 515,
+     "mae": 2.88,
+     "late5Pct": 1.7
+    },
+    "menuOnly": {
+     "n": 515,
+     "mae": 16.94,
+     "late5Pct": 70.7
+    }
+   }
+  }
+ },
+ "curve": [
+  {
+   "sessions": 10,
+   "orders": 230,
+   "mae": 2.09
+  },
+  {
+   "sessions": 20,
+   "orders": 533,
+   "mae": 1.9
+  },
+  {
+   "sessions": 40,
+   "orders": 1221,
+   "mae": 1.76
+  },
+  {
+   "sessions": 80,
+   "orders": 2395,
+   "mae": 1.74
+  },
+  {
+   "sessions": 160,
+   "orders": 4118,
+   "mae": 1.73
+  },
+  {
+   "sessions": 350,
+   "orders": 8312,
+   "mae": 1.73
+  }
+ ],
+ "planValidationMae": 2.65,
+ "importance": [
+  {
+   "input": "sched",
+   "minutes": 11.06
+  },
+  {
+   "input": "queueBurner",
+   "minutes": 2.46
+  },
+  {
+   "input": "burners",
+   "minutes": 1.47
+  },
+  {
+   "input": "tteok",
+   "minutes": 0.41
+  },
+  {
+   "input": "cooks",
+   "minutes": 0.15
+  },
+  {
+   "input": "soup",
+   "minutes": 0.07
+  },
+  {
+   "input": "recent10",
+   "minutes": 0.04
+  },
+  {
+   "input": "queueWave",
+   "minutes": 0.03
+  },
+  {
+   "input": "activeBurner",
+   "minutes": 0.02
+  },
+  {
+   "input": "side",
+   "minutes": 0.01
+  },
+  {
+   "input": "waves",
+   "minutes": 0.0
+  },
+  {
+   "input": "packers",
+   "minutes": 0.0
+  }
+ ],
+ "hist": {
+  "bins": [
+   -6,
+   -5,
+   -4,
+   -3,
+   -2,
+   -1,
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "plan": [
+   1.3,
+   0.9,
+   1.9,
+   2.9,
+   7.6,
+   10.0,
+   12.8,
+   15.9,
+   13.3,
+   9.7,
+   7.9,
+   5.8,
+   9.9
+  ],
+  "model": [
+   0.9,
+   1.1,
+   2.7,
+   4.3,
+   8.0,
+   12.9,
+   18.2,
+   17.1,
+   17.5,
+   8.9,
+   4.7,
+   1.8,
+   2.0
+  ],
+  "applied": [
+   0.4,
+   0.3,
+   1.3,
+   2.4,
+   5.0,
+   8.7,
+   13.0,
+   16.7,
+   16.5,
+   11.3,
+   8.4,
+   5.8,
+   10.2
+  ]
+ },
+ "describe": {
+  "sched": [
+   10,
+   25.0,
+   164
+  ],
+  "tteok": [
+   0,
+   1.0,
+   2
+  ],
+  "soup": [
+   0,
+   0.0,
+   2
+  ],
+  "side": [
+   0,
+   1.0,
+   2
+  ],
+  "queueBurner": [
+   0,
+   2.0,
+   27
+  ],
+  "activeBurner": [
+   0,
+   3.0,
+   6
+  ],
+  "queueWave": [
+   0,
+   2.0,
+   19
+  ],
+  "burners": [
+   1,
+   4.0,
+   6
+  ],
+  "waves": [
+   1,
+   2.0,
+   3
+  ],
+  "cooks": [
+   1,
+   2.0,
+   4
+  ],
+  "packers": [
+   1,
+   1.0,
+   3
+  ],
+  "recent10": [
+   0,
+   1.0,
+   10
+  ],
+  "actual": [
+   8,
+   24.0,
+   159
+  ]
+ },
+ "trials": [
+  {
+   "set": "basic",
+   "alpha": 0.1,
+   "validation": {
+    "n": 2112,
+    "mae": 1.91,
+    "late5Pct": 3.1
+   },
+   "loss": 2.0185
+  },
+  {
+   "set": "basic",
+   "alpha": 1.0,
+   "validation": {
+    "n": 2112,
+    "mae": 1.91,
+    "late5Pct": 3.1
+   },
+   "loss": 2.0185
+  },
+  {
+   "set": "basic",
+   "alpha": 10.0,
+   "validation": {
+    "n": 2112,
+    "mae": 1.91,
+    "late5Pct": 3.1
+   },
+   "loss": 2.0185
+  },
+  {
+   "set": "interactions",
+   "alpha": 0.1,
+   "validation": {
+    "n": 2112,
+    "mae": 1.73,
+    "late5Pct": 2.0
+   },
+   "loss": 1.8
+  },
+  {
+   "set": "interactions",
+   "alpha": 1.0,
+   "validation": {
+    "n": 2112,
+    "mae": 1.73,
+    "late5Pct": 2.0
+   },
+   "loss": 1.8
+  },
+  {
+   "set": "interactions",
+   "alpha": 10.0,
+   "validation": {
+    "n": 2112,
+    "mae": 1.73,
+    "late5Pct": 2.1
+   },
+   "loss": 1.8035
+  }
+ ]
+}
