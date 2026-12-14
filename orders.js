@@ -2,6 +2,7 @@
   "use strict";
   const K=typeof module==="object"?require("./engine.js"):root.Kitchen;
   const D=typeof module==="object"?require("./delivery.js"):root.KitchenDelivery;
+  const ML=typeof module==="object"?require("./kitchen-ml.js"):root.KitchenML;
   const TABLES=Array.from({length:8},(_,i)=>i+1);
   // hall: eat in at a table · takeout: the customer picks it up at the counter · delivery: a courier takes it.
   const CHANNELS=["hall","takeout","delivery"];
@@ -46,13 +47,31 @@
   // the promise is the AI's prediction plus that margin; the prediction is when the order is
   // packed if it is planned after every order already in the kitchen. `quoted` keeps that
   // first prediction, so it can be compared later with when staff actually finished.
+  // The plan says when o's food is cooked. The cooking model (kitchen-ml.js, trained on
+  // simulated peaks) adds time when the plan misses something, such as how many burners each
+  // cook looks after; packing and the rest follow the plan as before.
+  function predictReady(s,o,policy){
+    const sum=K.summary(s,o,K.plan(s,policy));
+    const ai=ML.predict(s,o,sum.cook-s.now);
+    return {ready:Math.max(s.now+1,sum.ready+ai.minutes-ai.sched),ai};
+  }
+  // Like Kitchen.quote, with the model: when these items would be ready if accepted now.
+  function quoteItems(s,items,channel,policy="pickup",reserved=null){
+    const seq=s.sequence,o=K.add(s,{...items},1,channel,reserved);
+    o.promise=Infinity;
+    try{return predictReady(s,o,policy).ready;}
+    finally{s.orders.splice(s.orders.indexOf(o),1);s.sequence=seq;}
+  }
   function register(s, input, reserved=null, policy="pickup"){
     check(s,input);
     const {items,channel,table,route=null,minutes=null,note=""}=input;
     const auto=minutes==null;
     const o=K.add(s,{...items},auto?1:minutes,channel,reserved);
     if(auto)o.promise=Infinity;
-    o.quoted=K.summary(s,o,K.plan(s,policy)).ready;
+    const {ready,ai}=predictReady(s,o,policy);
+    o.quoted=ready;
+    // Kept so 주문 상세 and 시간 예측 can show what the model was given and what it said.
+    o.ai={used:ai.used,sched:ai.sched,model:ai.model,minutes:ai.minutes,inputs:ai.inputs,version:ML.version};
     if(auto)o.promise=promiseFor(s.now,o.quoted);
     o.aiPromise=auto;
     Object.assign(o,{channel,table:channel==="hall"?table:null,route:channel==="delivery"&&route?{...route}:null,
@@ -80,7 +99,7 @@
   // The promise the request would get if it were accepted now (prediction plus margin).
   function quoteRequest(s,id,policy="pickup"){
     const r=takeRequest(s,id);
-    return promiseFor(s.now,K.quote(s,r.items,r.channel,policy,r.id));
+    return promiseFor(s.now,quoteItems(s,r.items,r.channel,policy,r.id));
   }
   function acceptRequest(s,id,policy="pickup"){
     const r=takeRequest(s,id);
@@ -153,7 +172,7 @@
   const resumeDelivery=s=>{delete s.pause;};
   // The 준비시간 to set in the delivery app now: the promise a one-menu delivery order would
   // get if it came in this minute, rounded up to 5 minutes. Kitchen time only (no driving).
-  const deliveryWait=(s,policy="pickup")=>Math.ceil((promiseFor(s.now,K.quote(s,{tteok:1},"delivery",policy))-s.now)/5)*5;
-  const api={phase,register,request,quoteRequest,promiseFor,PROMISE_MARGIN,PROMISE_MIN_MARGIN,extendPromise,deliveryPaused,pauseDelivery,resumeDelivery,deliveryWait,acceptRequest,rejectRequest,acceptAll,changeRequestMinutes,migrate,action,tableOrders,payTable,CHANNELS,TABLES,PRICES,total};
+  const deliveryWait=(s,policy="pickup")=>Math.ceil((promiseFor(s.now,quoteItems(s,{tteok:1},"delivery",policy))-s.now)/5)*5;
+  const api={phase,register,request,quoteRequest,quoteItems,promiseFor,PROMISE_MARGIN,PROMISE_MIN_MARGIN,extendPromise,deliveryPaused,pauseDelivery,resumeDelivery,deliveryWait,acceptRequest,rejectRequest,acceptAll,changeRequestMinutes,migrate,action,tableOrders,payTable,CHANNELS,TABLES,PRICES,total};
   if(typeof module==="object")module.exports=api;else root.KitchenOrders=api;
 })(globalThis);
