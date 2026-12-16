@@ -3,13 +3,16 @@
   const K=typeof module==="object"?require("./engine.js"):root.Kitchen;
   const {routeDefault}=typeof module==="object"?require("./delivery.js"):root.KitchenDelivery;
   const {register,request,action,phase,TABLES,deliveryPaused}=typeof module==="object"?require("./orders.js"):root.KitchenOrders;
-  const RUSH_TICK_MS=3000;
+  // Real milliseconds per store minute during the peak demo (1.5 s: an order about every 9 s).
+  const RUSH_TICK_MS=1500;
   const RUSH_BOARD_LIMIT=24;
   const MENUS=[
     {tteok:1,side:1},{tteok:2,side:1},{tteok:1,soup:1},{tteok:1},{soup:2},{tteok:2,side:2},{soup:1,side:1}
   ];
   function seed(){
     const s=K.fresh();
+    // Demo store: a peak-sized kitchen, so peak orders arrive about every 9 seconds.
+    s.cap={burner:4,wave:2};s.staff={cook:2,pack:1};
     // Every promise is the AI's prediction at the moment the order came in.
     const order=(items,channel,table,route=routeDefault())=>{
       const o=register(s,{items,channel,table,route});
